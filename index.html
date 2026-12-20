@@ -29,8 +29,14 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:340px}
 .col{width:42px;height:42px;border-radius:12px;border:3px solid transparent;cursor:pointer}
 .col.sel{border-color:#fff;transform:scale(1.12)}
-.face{font-size:30px;width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.1);border:3px solid transparent;cursor:pointer}
+.face{font-size:28px;width:52px;height:60px;padding:2px 0;border-radius:12px;background:rgba(255,255,255,.1);border:3px solid transparent;cursor:pointer}
 .face.sel{border-color:#ffd54a;background:rgba(255,213,74,.2)}
+.face .fp{display:block;font-size:10px;font-weight:900;color:#ffd54a;line-height:1.3}
+.face .fp.free{color:#4ade80}.face .fp.own{color:#7dd3fc}
+.face.locked{opacity:.85}.face.cant .fp{color:#fca5a5}
+#faceMsg{min-height:20px;font-weight:900;color:#ffd54a;margin-top:6px;text-align:center}
+@keyframes wvPulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#freeCoinsBtn.pulse{animation:wvPulseBtn .55s ease 3}
 #play{margin-top:22px;background:#22c55e;color:#062b14;border:none;font-size:26px;font-weight:900;padding:16px 58px;border-radius:999px;cursor:pointer;box-shadow:0 8px 24px rgba(34,197,94,.4)}
 #banner{position:absolute;inset:0;z-index:12;background:rgba(3,6,16,.78);display:none;align-items:center;justify-content:center;padding:18px}
 #banner .box{background:#fff1f7;color:#222;border-radius:24px;padding:24px 20px;text-align:center;max-width:360px;width:100%;max-height:92%;overflow:auto}
@@ -97,7 +103,7 @@ body.wv-rank-tank #wvRankBtn{right:10px;top:108px}
   <div id="shop"></div><div id="shopMsg"></div>
   <div class="lbl">🎁 Loja de poderes — compra e usa na partida</div>
   <div id="powerShop"></div>
-  <div class="lbl">Sua carinha</div><div class="row" id="faces"></div>
+  <div class="lbl">Sua carinha — 3 grátis, resto baratinho 🪙</div><div class="row" id="faces"></div><div id="faceMsg"></div>
   <button id="play">▶ JOGAR</button>
   <p style="font-size:13px;margin-top:14px">📱 Joystick + botão de tiro &nbsp;•&nbsp; ⌨️ Setas/WASD + espaço</p>
 </div>
@@ -118,7 +124,7 @@ body.wv-rank-tank #wvRankBtn{right:10px;top:108px}
 <script>
 "use strict";
 /* Config editável no Painel PRO (aba Tanque Arena) — o painel troca o JSON abaixo ao publicar. */
-const BAKED_TANQUE={"vida":100,"danoMin":11,"danoMax":18,"velocidade":178,"velRobo":155,"respawn":2.5,"total":12,"arena":1600,"tiroMs":340,"cardTempo":4,"online":true,"moedasKill":15,"moedasMinuto":20,"moedasLider":30,"precoOliva":100,"precoCamuflado":250,"precoDeserto":150,"precoUrbano":180,"precoNoturno":300,"precoBrasil":400,"precoArgentina":350,"precoEua":500,"precoJapao":350,"precoAlemanha":450,"precoFranca":450,"precoItalia":400,"precoPortugal":350,"itemTempo":2.2,"itemMax":9,"itemDur":16,"escudoOn":true,"escudoDur":8,"bombaOn":true,"bombaDur":10,"bombaDano":45,"bombaRaio":150,"grossoOn":true,"grossoDur":10,"grossoMult":2,"triploOn":true,"triploDur":10,"vidaOn":true,"vidaCura":40,"turboOn":true,"turboDur":6,"turboMult":1.5,"missilOn":true,"missilDur":8,"moedasOn":true,"moedasValor":25,"reparoOn":true,"fantasmaOn":true,"fantasmaDur":5,"rajadaOn":true,"rajadaDur":8,"rajadaMult":2.5,"precoPoderEscudo":60,"precoPoderVida":50,"precoPoderReparo":90,"precoPoderTriplo":80,"precoPoderGrosso":70,"precoPoderBomba":80,"precoPoderMissil":120,"precoPoderFantasma":90,"precoPoderRajada":70,"precoPoderTurbo":50,"rankOpacity":0.62,"rankShowSec":6,"rankHideSec":7};/*WV_TANQUE_CFG*/
+const BAKED_TANQUE={"vida":100,"danoMin":11,"danoMax":18,"velocidade":178,"velRobo":155,"respawn":2.5,"total":12,"arena":1600,"tiroMs":340,"cardTempo":4,"online":true,"moedasKill":15,"moedasMinuto":20,"moedasLider":30,"precoOliva":100,"precoCamuflado":250,"precoDeserto":150,"precoUrbano":180,"precoNoturno":300,"precoBrasil":400,"precoArgentina":350,"precoEua":500,"precoJapao":350,"precoAlemanha":450,"precoFranca":450,"precoItalia":400,"precoPortugal":350,"itemTempo":2.2,"itemMax":9,"itemDur":16,"escudoOn":true,"escudoDur":8,"bombaOn":true,"bombaDur":10,"bombaDano":45,"bombaRaio":150,"grossoOn":true,"grossoDur":10,"grossoMult":2,"triploOn":true,"triploDur":10,"vidaOn":true,"vidaCura":40,"turboOn":true,"turboDur":6,"turboMult":1.5,"missilOn":true,"missilDur":8,"moedasOn":true,"moedasValor":25,"reparoOn":true,"fantasmaOn":true,"fantasmaDur":5,"rajadaOn":true,"rajadaDur":8,"rajadaMult":2.5,"precoPoderEscudo":60,"precoPoderVida":50,"precoPoderReparo":90,"precoPoderTriplo":80,"precoPoderGrosso":70,"precoPoderBomba":80,"precoPoderMissil":120,"precoPoderFantasma":90,"precoPoderRajada":70,"precoPoderTurbo":50,"precoCarinha":10,"rankOpacity":0.62,"rankShowSec":6,"rankHideSec":7};/*WV_TANQUE_CFG*/
 /* Anunciantes compartilhados com a cobrinha (mesma aba 💼 do painel). */
 const BAKED_EMPRESAS={"offline":false,"cfg":{"qtd":1,"tamanho":65,"opacidade":50,"tempo":5,"intervalo":14,"bolinha":true},"empresas":[{"id":"salaoju","nome":"Salão da Ju","texto":"Manicure e Pedicure • Galeria 14 Bis","extra":"Av. Santos Dumont, 72 — Jardim Paulista, São José dos Campos","categoria":"Salão/beleza","oferta":"Manicure e Pedicure • Galeria 14 Bis","descricao":"Unhas em gel, blindagem, alongamento e muito mais. Agenda pelo WhatsApp!","bairro":"Jardim Paulista","whatsapp":"5512988847404","instagram":"julianaviana.manicure","link":"","emoji":"💅","foto":"","cor":"#ec4899","tempo":5,"intervalo":14,"ativo":true,"prioridade":1,"plano":"casa","validade":"","ordem":1}]};/*WV_TANQUE_EMPRESAS*/
 const CFG=Object.assign({"vida":100,"danoMin":11,"danoMax":18,"velocidade":178,"velRobo":155,"respawn":2.5,"total":12,"arena":1600,"tiroMs":340,"cardTempo":4,"online":true,"moedasKill":15,"moedasMinuto":20,"moedasLider":30,"precoOliva":100,"precoCamuflado":250,"precoDeserto":150,"precoUrbano":180,"precoNoturno":300,"precoBrasil":400,"precoArgentina":350,"precoEua":500,"precoJapao":350,"precoAlemanha":450,"precoFranca":450,"precoItalia":400,"precoPortugal":350,"itemTempo":4,"itemMax":5,"itemDur":12,"escudoOn":true,"escudoDur":8,"bombaOn":true,"bombaDur":10,"bombaDano":45,"bombaRaio":150,"grossoOn":true,"grossoDur":10,"grossoMult":2,"triploOn":true,"triploDur":10,"vidaOn":true,"vidaCura":40,"turboOn":true,"turboDur":6,"turboMult":1.5},BAKED_TANQUE||{});
@@ -260,8 +266,49 @@ try{selColor=localStorage.getItem('wv_tanque_cor')||selColor;selFace=localStorag
  $("name").value=localStorage.getItem('wv_tanque_nome')||""}catch(e){}
 COLORS.forEach(c=>{const d=document.createElement("div");d.className="col"+(c===selColor?" sel":"");d.style.background=c;
  d.onclick=()=>{selColor=c;selSkin=null;saveSkinSel();renderShop();document.querySelectorAll(".col").forEach(e=>e.classList.remove("sel"));d.classList.add("sel")};$("colors").appendChild(d)});
-FACES.forEach(f=>{const b=document.createElement("button");b.className="face"+(f===selFace?" sel":"");b.textContent=f;
- b.onclick=()=>{selFace=f;document.querySelectorAll(".face").forEach(e=>e.classList.remove("sel"));b.classList.add("sel")};$("faces").appendChild(b)});
+/* carinhas baratinhas: 3 gratis, resto com moedas (preco base editavel no painel) */
+const FACE_FREE=["😎","🤪","😤"];
+const FACE_MULT={"🤑":1,"🐷":1,"💀":1.5,"🦊":1.5,"🤖":2,"👾":2.5,"🥷":3};
+function facePreco(f){if(FACE_FREE.includes(f))return 0;
+ const base=Math.max(0,Number(CFG.precoCarinha==null?10:CFG.precoCarinha)||0);
+ return Math.round(base*(FACE_MULT[f]||1))}
+let ownedFaces=null;
+try{ownedFaces=JSON.parse(localStorage.getItem('wv_tanque_carinhas')||'null')}catch(e){}
+if(!Array.isArray(ownedFaces)){ownedFaces=FACE_FREE.slice();
+ if(FACES.includes(selFace)&&!ownedFaces.includes(selFace))ownedFaces.push(selFace);
+ try{localStorage.setItem('wv_tanque_carinhas',JSON.stringify(ownedFaces))}catch(e){}}
+ownedFaces=ownedFaces.filter(f=>FACES.includes(f));
+FACE_FREE.forEach(f=>{if(!ownedFaces.includes(f))ownedFaces.push(f)});
+if(!ownedFaces.includes(selFace))selFace="😎";
+function faceMsg(t){const el=$("faceMsg");if(el)el.textContent=t||''}
+function renderFaces(){
+ const box=$("faces");if(!box)return;box.innerHTML='';
+ const saldo=(typeof coins!=='undefined')?coins:0;
+ FACES.slice().sort((a,b)=>facePreco(a)-facePreco(b)).forEach(f=>{
+  const preco=facePreco(f),own=ownedFaces.includes(f);
+  const b=document.createElement("button");
+  b.className="face"+(f===selFace?" sel":"")+(own?"":" locked")+(!own&&saldo<preco?" cant":"");
+  b.dataset.face=f;b.dataset.price=preco;
+  b.innerHTML=f+'<small class="fp'+(preco===0?" free":(own?" own":""))+'">'+
+   (preco===0?"GRÁTIS":(own?"✓ sua":"🪙 "+preco))+'</small>';
+  b.onclick=()=>{
+   if(!ownedFaces.includes(f)){
+    if(coins<preco){faceMsg('🪙 Faltam '+(preco-coins)+' moedas pra essa carinha — joga e elimina pra juntar!');
+     const vb=$("freeCoinsBtn");
+     if(vb){vb.scrollIntoView({block:'center',behavior:'smooth'});
+      vb.classList.remove('pulse');void vb.offsetWidth;vb.classList.add('pulse')}
+     return}
+    coins-=preco;ownedFaces.push(f);
+    try{localStorage.setItem('wv_tanque_carinhas',JSON.stringify(ownedFaces))}catch(e){}
+    saveWallet();faceMsg('🎉 Carinha '+f+' desbloqueada!');
+   }
+   selFace=f;
+   try{localStorage.setItem('wv_tanque_cara',selFace)}catch(e){}
+   renderFaces();
+  };
+  box.appendChild(b);
+ });
+}
 
 
 /* ===== moedas + loja de tanques (salvo no aparelho) ===== */
@@ -314,7 +361,7 @@ function renderShop(){
  }
  saveWallet();
 }
-renderShop();
+renderShop();renderFaces();
 
 /* ===== estado ===== */
 let tanks=[],bullets=[],parts=[],playing=false,feed=[];
@@ -870,7 +917,7 @@ window.__game={get tanks(){return tanks},get bullets(){return bullets},startGame
  _onlineOnMsg:onlineOnMsg,
  get items(){return items},spawnItem,applyItem,SKINS,ITEM_TYPES,
  get coins(){return coins},addCoins,buyTank,equipTank,renderShop,buyPower,usePower,renderPowerShop,renderPowerBar,get powerStock(){return powerStock},
- get ownedTanks(){return ownedTanks},get selSkin(){return selSkin},
+ get ownedTanks(){return ownedTanks},get selSkin(){return selSkin},get ownedFaces(){return ownedFaces.slice()},get selFace(){return selFace},facePreco,renderFaces,
  _setCoins:n=>{coins=Math.max(0,n|0);saveWallet();renderShop()}};
 </script>
 <script>
