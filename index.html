@@ -49,8 +49,32 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tankCard .pr.own{color:#4ade80}
 #shopMsg{min-height:20px;font-weight:900;color:#ffd54a;margin-top:8px;text-align:center}
 #powerMsg{position:absolute;top:208px;left:50%;transform:translateX(-50%);z-index:7;background:rgba(5,10,25,.82);border:2px solid #ffd54a;color:#fff;font-weight:900;font-size:19px;border-radius:999px;padding:8px 20px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+#powerShop{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:360px;width:100%}
+.powerCard{background:rgba(255,255,255,.09);border:3px solid transparent;border-radius:14px;padding:8px 4px;cursor:pointer;text-align:center;color:#fff;font-family:inherit}
+.powerCard .em{font-size:30px}.powerCard .nm{font-size:11px;font-weight:900;line-height:1.15;margin-top:2px}
+.powerCard .pr{font-size:12px;font-weight:900;color:#ffd54a}.powerCard .st{font-size:11px;font-weight:900;color:#4ade80}
+#powerBar{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;z-index:7;display:flex;gap:8px}
+#powerBar button{width:52px;height:52px;border-radius:50%;border:2.5px solid #ffd54a;background:rgba(5,10,25,.78);color:#fff;font-size:23px;cursor:pointer;position:relative;padding:0}
+#powerBar button b{position:absolute;right:-3px;top:-5px;background:#22c55e;color:#062b14;border-radius:999px;font-size:12px;padding:1px 6px}
 .hidden{display:none!important}
-</style></head><body>
+</style>
+<style id="wv-rank-fade-css">
+/*WV_RANKING_TRANSPARENTE_CSS*/
+:root{--wv-rank-opacity:.62}
+body .leader,body #rank{transition:opacity .8s ease,transform .8s ease!important}
+body .leader.wv-rank-on{opacity:var(--wv-rank-opacity)!important;transform:none!important;pointer-events:auto!important}
+body .leader.wv-rank-off{opacity:0!important;transform:translateX(8px)!important;pointer-events:none!important}
+body #rank{background:rgba(5,10,25,.34)!important;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+body #rank.wv-rank-on{opacity:var(--wv-rank-opacity)!important;transform:none!important;pointer-events:auto!important}
+body #rank.wv-rank-off{opacity:0!important;transform:translateX(-8px)!important;pointer-events:none!important}
+#wvRankBtn{position:fixed;z-index:9;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:rgba(5,10,25,.38);color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:.55;transition:opacity .4s ease;padding:0}
+#wvRankBtn:hover,#wvRankBtn:active{opacity:1}
+body.wv-rank-snake #wvRankBtn{right:max(6px,env(safe-area-inset-right));top:max(52px,calc(env(safe-area-inset-top) + 46px))}
+body.wv-rank-tank #wvRankBtn{right:10px;top:108px}
+@media(max-width:760px){body.wv-rank-snake #wvRankBtn{top:max(50px,calc(env(safe-area-inset-top) + 44px))}}
+/*WV_RANKING_TRANSPARENTE_CSS_END*/
+</style>
+</head><body>
 <div id="wrap">
 <canvas id="game" width="620" height="1342"></canvas>
 <div id="hud" class="hidden"><div id="rank"></div><canvas id="mini" width="92" height="92"></canvas></div>
@@ -60,6 +84,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="joy" class="hidden"><div id="stick"></div></div>
 <button id="fire" class="hidden">💥</button>
 <div id="card" class="hidden"></div>
+<div id="powerBar" class="hidden"></div>
 
 <div id="start">
   <div style="font-size:58px">🪖💥</div>
@@ -70,6 +95,8 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
   <div id="coinsBar">🪙 <b id="coinsVal">0</b> moedas</div>
   <div class="lbl">🛒 Loja de tanques — exército e bandeiras</div>
   <div id="shop"></div><div id="shopMsg"></div>
+  <div class="lbl">🎁 Loja de poderes — compra e usa na partida</div>
+  <div id="powerShop"></div>
   <div class="lbl">Sua carinha</div><div class="row" id="faces"></div>
   <button id="play">▶ JOGAR</button>
   <p style="font-size:13px;margin-top:14px">📱 Joystick + botão de tiro &nbsp;•&nbsp; ⌨️ Setas/WASD + espaço</p>
@@ -91,7 +118,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 <script>
 "use strict";
 /* Config editável no Painel PRO (aba Tanque Arena) — o painel troca o JSON abaixo ao publicar. */
-const BAKED_TANQUE={"vida":100,"danoMin":11,"danoMax":18,"velocidade":178,"velRobo":155,"respawn":2.5,"total":12,"arena":1600,"tiroMs":340,"cardTempo":4,"online":true,"moedasKill":15,"moedasMinuto":20,"moedasLider":30,"precoOliva":100,"precoCamuflado":250,"precoDeserto":150,"precoUrbano":180,"precoNoturno":300,"precoBrasil":400,"precoArgentina":350,"precoEua":500,"precoJapao":350,"precoAlemanha":450,"precoFranca":450,"precoItalia":400,"precoPortugal":350,"itemTempo":4,"itemMax":5,"itemDur":12,"escudoOn":true,"escudoDur":8,"bombaOn":true,"bombaDur":10,"bombaDano":45,"bombaRaio":150,"grossoOn":true,"grossoDur":10,"grossoMult":2,"triploOn":true,"triploDur":10,"vidaOn":true,"vidaCura":40,"turboOn":true,"turboDur":6,"turboMult":1.5};/*WV_TANQUE_CFG*/
+const BAKED_TANQUE={"vida":100,"danoMin":11,"danoMax":18,"velocidade":178,"velRobo":155,"respawn":2.5,"total":12,"arena":1600,"tiroMs":340,"cardTempo":4,"online":true,"moedasKill":15,"moedasMinuto":20,"moedasLider":30,"precoOliva":100,"precoCamuflado":250,"precoDeserto":150,"precoUrbano":180,"precoNoturno":300,"precoBrasil":400,"precoArgentina":350,"precoEua":500,"precoJapao":350,"precoAlemanha":450,"precoFranca":450,"precoItalia":400,"precoPortugal":350,"itemTempo":2.2,"itemMax":9,"itemDur":16,"escudoOn":true,"escudoDur":8,"bombaOn":true,"bombaDur":10,"bombaDano":45,"bombaRaio":150,"grossoOn":true,"grossoDur":10,"grossoMult":2,"triploOn":true,"triploDur":10,"vidaOn":true,"vidaCura":40,"turboOn":true,"turboDur":6,"turboMult":1.5,"missilOn":true,"missilDur":8,"moedasOn":true,"moedasValor":25,"reparoOn":true,"fantasmaOn":true,"fantasmaDur":5,"rajadaOn":true,"rajadaDur":8,"rajadaMult":2.5,"precoPoderEscudo":60,"precoPoderVida":50,"precoPoderReparo":90,"precoPoderTriplo":80,"precoPoderGrosso":70,"precoPoderBomba":80,"precoPoderMissil":120,"precoPoderFantasma":90,"precoPoderRajada":70,"precoPoderTurbo":50,"rankOpacity":0.62,"rankShowSec":6,"rankHideSec":7};/*WV_TANQUE_CFG*/
 /* Anunciantes compartilhados com a cobrinha (mesma aba 💼 do painel). */
 const BAKED_EMPRESAS={"offline":false,"cfg":{"qtd":1,"tamanho":65,"opacidade":50,"tempo":5,"intervalo":14,"bolinha":true},"empresas":[{"id":"salaoju","nome":"Salão da Ju","texto":"Manicure e Pedicure • Galeria 14 Bis","extra":"Av. Santos Dumont, 72 — Jardim Paulista, São José dos Campos","categoria":"Salão/beleza","oferta":"Manicure e Pedicure • Galeria 14 Bis","descricao":"Unhas em gel, blindagem, alongamento e muito mais. Agenda pelo WhatsApp!","bairro":"Jardim Paulista","whatsapp":"5512988847404","instagram":"julianaviana.manicure","link":"","emoji":"💅","foto":"","cor":"#ec4899","tempo":5,"intervalo":14,"ativo":true,"prioridade":1,"plano":"casa","validade":"","ordem":1}]};/*WV_TANQUE_EMPRESAS*/
 const CFG=Object.assign({"vida":100,"danoMin":11,"danoMax":18,"velocidade":178,"velRobo":155,"respawn":2.5,"total":12,"arena":1600,"tiroMs":340,"cardTempo":4,"online":true,"moedasKill":15,"moedasMinuto":20,"moedasLider":30,"precoOliva":100,"precoCamuflado":250,"precoDeserto":150,"precoUrbano":180,"precoNoturno":300,"precoBrasil":400,"precoArgentina":350,"precoEua":500,"precoJapao":350,"precoAlemanha":450,"precoFranca":450,"precoItalia":400,"precoPortugal":350,"itemTempo":4,"itemMax":5,"itemDur":12,"escudoOn":true,"escudoDur":8,"bombaOn":true,"bombaDur":10,"bombaDano":45,"bombaRaio":150,"grossoOn":true,"grossoDur":10,"grossoMult":2,"triploOn":true,"triploDur":10,"vidaOn":true,"vidaCura":40,"turboOn":true,"turboDur":6,"turboMult":1.5},BAKED_TANQUE||{});
@@ -297,7 +324,7 @@ function spawnPos(){for(let i=0;i<60;i++){const x=rand(90,WORLD-90),y=rand(90,WO
  if(!hitWall(x,y,34)&&tanks.every(t=>!t.alive||Math.hypot(t.x-x,t.y-y)>180))return{x,y}}return{x:WORLD/2,y:WORLD/2}}
 function makeTank(name,face,color,kind,pers,id,skin){
  const p=spawnPos();
- return{id:id||('t'+(++seqId)),name,face,color,kind,pers:pers||"cacador",skin:skinById(skin)?skin:null,shieldT:0,bombT:0,bigT:0,tripleT:0,turboT:0,
+ return{id:id||('t'+(++seqId)),name,face,color,kind,pers:pers||"cacador",skin:skinById(skin)?skin:null,shieldT:0,bombT:0,bigT:0,tripleT:0,turboT:0,missileT:0,ghostT:0,rapidT:0,
   x:p.x,y:p.y,tx:p.x,ty:p.y,ang:rand(0,6.28),tur:0,hp:CFG.vida,alive:true,resp:0,
   cool:rand(0,.5),kills:0,deaths:0,skill:rand(.55,1),think:0,flash:0,lastSeen:Date.now()};
 }
@@ -326,7 +353,7 @@ function startGame(){
  try{localStorage.setItem('wv_tanque_nome',nm);localStorage.setItem('wv_tanque_cor',selColor);saveSkinSel();
   localStorage.setItem('wv_tanque_cara',selFace)}catch(e){}
  tanks=[makeTank(nm,selFace,selColor,'player',null,null,selSkin)];
- items=[];itemT=1.2;coinT=0;leaderCool=0;wasLeader=false;
+ items=[];itemT=1.2;coinT=0;leaderCool=0;wasLeader=false;for(let i=0;i<7;i++)spawnItem();renderPowerBar();
  bullets=[];parts=[];feed=[];playing=true;
  syncBots();montarAds();
  $("start").classList.add("hidden");$("hud").classList.remove("hidden");
@@ -361,12 +388,17 @@ const ITEM_TYPES={
  grosso:{em:'💢',nome:'TIRO GROSSO',cor:'#ef4444'},
  triplo:{em:'🔱',nome:'TIRO TRIPLO',cor:'#a855f7'},
  vida:{em:'❤️',nome:'VIDA',cor:'#ec4899'},
- turbo:{em:'⚡',nome:'TURBO',cor:'#facc15'}
+ turbo:{em:'⚡',nome:'TURBO',cor:'#facc15'},
+ missil:{em:'🚀',nome:'MÍSSIL TELEGUIDADO',cor:'#fb7185'},
+ moedas:{em:'💰',nome:'MOEDAS',cor:'#ffd54a'},
+ reparo:{em:'🔧',nome:'REPARO COMPLETO',cor:'#34d399'},
+ fantasma:{em:'👻',nome:'INVISIBILIDADE',cor:'#c4b5fd'},
+ rajada:{em:'⭐',nome:'RAJADA RÁPIDA',cor:'#fbbf24'}
 };
 let items=[],itemT=1.2,coinT=0,leaderCool=0,wasLeader=false,powerMsgT=null;
 function showPower(txt){const el=$("powerMsg");el.textContent=txt;el.style.opacity=1;
  clearTimeout(powerMsgT);powerMsgT=setTimeout(()=>el.style.opacity=0,1700)}
-function resetPowers(t){t.shieldT=t.bombT=t.bigT=t.tripleT=t.turboT=0}
+function resetPowers(t){t.shieldT=t.bombT=t.bigT=t.tripleT=t.turboT=t.missileT=t.ghostT=t.rapidT=0}
 function enabledItems(){return Object.keys(ITEM_TYPES).filter(k=>CFG[k+'On']!==false)}
 function spawnItem(forceType,fx,fy){
  const tipos=enabledItems();if(!tipos.length)return null;
@@ -385,6 +417,11 @@ function applyItem(t,type){
  else if(type==='triplo')t.tripleT=Math.max(t.tripleT,Number(CFG.triploDur)||10);
  else if(type==='turbo')t.turboT=Math.max(t.turboT,Number(CFG.turboDur)||6);
  else if(type==='vida')t.hp=Math.min(CFG.vida,t.hp+(Number(CFG.vidaCura)||40));
+ else if(type==='missil')t.missileT=Math.max(t.missileT,Number(CFG.missilDur)||8);
+ else if(type==='fantasma')t.ghostT=Math.max(t.ghostT,Number(CFG.fantasmaDur)||5);
+ else if(type==='rajada')t.rapidT=Math.max(t.rapidT,Number(CFG.rajadaDur)||8);
+ else if(type==='reparo')t.hp=CFG.vida;
+ else if(type==='moedas'&&t.kind==='player')addCoins(Number(CFG.moedasValor)||25,'bola de moedas 💰');
  for(let i=0;i<16;i++)parts.push({x:t.x,y:t.y,vx:rand(-150,150),vy:rand(-150,150),
   life:.5,c:ITEM_TYPES[type].cor,r:4});
  if(t.kind==='player')showPower(ITEM_TYPES[type].em+' '+ITEM_TYPES[type].nome+'!');
@@ -392,18 +429,71 @@ function applyItem(t,type){
 }
 function updateItems(dt){
  itemT-=dt;
- if(itemT<=0){itemT=Math.max(.5,Number(CFG.itemTempo)||4);
-  if(items.length<Math.max(0,CFG.itemMax|0))spawnItem()}
+ if(itemT<=0){itemT=Math.max(.5,Number(CFG.itemTempo)||2.2);
+  for(let s=0;s<2&&items.length<Math.max(0,CFG.itemMax|0);s++)spawnItem()}
  for(let i=items.length-1;i>=0;i--){const it=items[i];
   it.life-=dt;
   if(it.life<=0){items.splice(i,1);continue}
   for(const t of tanks){
-   if(t.alive&&t.kind!=='peer'&&Math.hypot(t.x-it.x,t.y-it.y)<46){
+   if(t.alive&&t.kind!=='peer'&&Math.hypot(t.x-it.x,t.y-it.y)<56){
     applyItem(t,it.type);items.splice(i,1);break;
    }
   }
  }
 }
+
+/* ===== loja de poderes: compra com moedas, usa na partida ===== */
+let powerStock={};
+try{powerStock=JSON.parse(localStorage.getItem('wv_tanque_poderes')||'{}')||{}}catch(e){powerStock={}}
+function savePowerStock(){try{localStorage.setItem('wv_tanque_poderes',JSON.stringify(powerStock))}catch(e){}}
+function powerPrice(type){
+ const map={escudo:'precoPoderEscudo',vida:'precoPoderVida',reparo:'precoPoderReparo',triplo:'precoPoderTriplo',
+  grosso:'precoPoderGrosso',bomba:'precoPoderBomba',missil:'precoPoderMissil',fantasma:'precoPoderFantasma',
+  rajada:'precoPoderRajada',turbo:'precoPoderTurbo'};
+ return Math.max(0,Number(CFG[map[type]])||0);
+}
+function buyPower(type){
+ const meta=ITEM_TYPES[type];if(!meta)return false;
+ const preco=powerPrice(type);
+ if(coins<preco){shopMsg('🪙 Faltam '+(preco-coins)+' moedas pro poder '+meta.nome+' — joga e elimina pra juntar!');return false}
+ coins-=preco;powerStock[type]=(powerStock[type]|0)+1;saveWallet();savePowerStock();
+ renderPowerShop();shopMsg('🎉 Comprou '+meta.em+' '+meta.nome+'! Na partida, toca no botão dele pra usar.');
+ return true;
+}
+function renderPowerShop(){
+ const el=$("powerShop");if(!el)return;el.innerHTML='';
+ for(const type of Object.keys(ITEM_TYPES)){
+  if(type==='moedas')continue;
+  const meta=ITEM_TYPES[type],st=powerStock[type]|0;
+  const b=document.createElement("button");b.className="powerCard";b.dataset.power=type;
+  b.style.borderColor=meta.cor;
+  b.innerHTML='<div class="em">'+meta.em+'</div><div class="nm">'+esc(meta.nome)+'</div>'+
+   '<div class="pr">🪙 '+powerPrice(type)+'</div>'+(st?'<div class="st">🎒 você tem '+st+'</div>':'');
+  b.onclick=()=>buyPower(type);
+  el.appendChild(b);
+ }
+}
+function renderPowerBar(){
+ const bar=$("powerBar");if(!bar)return;bar.innerHTML='';
+ let any=false;
+ for(const type of Object.keys(ITEM_TYPES)){
+  const st=powerStock[type]|0;if(!st)continue;any=true;
+  const b=document.createElement("button");b.dataset.power=type;
+  b.innerHTML=ITEM_TYPES[type].em+'<b>'+st+'</b>';b.title=ITEM_TYPES[type].nome;
+  b.onclick=()=>usePower(type);
+  bar.appendChild(b);
+ }
+ bar.classList.toggle('hidden',!any||!playing);
+}
+function usePower(type){
+ const p=player();
+ if(!p||!p.alive||!(powerStock[type]>0))return false;
+ powerStock[type]--;savePowerStock();
+ applyItem(p,type);renderPowerBar();renderPowerShop();
+ return true;
+}
+renderPowerShop();
+
 function explodeBullet(b,hitTank){
  if(b.exploded)return;b.exploded=true;
  for(let i=0;i<30;i++){const a=rand(0,6.28),s=rand(60,340);
@@ -424,12 +514,12 @@ function explodeBullet(b,hitTank){
 /* ===== combate ===== */
 function shoot(t){
  if(t.cool>0||!t.alive)return;
- t.cool=t.kind==='player'?CFG.tiroMs/1000:rand(.8,1.4)/t.skill;
+ t.cool=(t.kind==='player'?CFG.tiroMs/1000:rand(.8,1.4)/t.skill)/(t.rapidT>0?(Number(CFG.rajadaMult)||2.5):1);
  const angs=t.tripleT>0?[t.tur-.18,t.tur,t.tur+.18]:[t.tur];
  for(const a of angs){
   const b={x:t.x+Math.cos(a)*30,y:t.y+Math.sin(a)*30,
    vx:Math.cos(a)*520,vy:Math.sin(a)*520,owner:t,life:1.4,remote:false,
-   r:t.bigT>0?10:5,dmgMult:t.bigT>0?(Number(CFG.grossoMult)||2):1,explosive:t.bombT>0};
+   r:t.bigT>0?10:5,dmgMult:t.bigT>0?(Number(CFG.grossoMult)||2):1,explosive:t.bombT>0,homing:t.missileT>0};
   bullets.push(b);
   if(t.kind==='player')onlineSend({type:'shot',x:Math.round(b.x),y:Math.round(b.y),a:+a.toFixed(2),r:b.r,bomb:b.explosive?1:0});
  }
@@ -468,7 +558,7 @@ function moveTank(t,dx,dy,dt,sp){
 }
 function botThink(t,dt){
  t.think-=dt;
- const foes=tanks.filter(o=>o.alive&&o!==t).sort((a,b)=>dist(t,a)-dist(t,b));
+ const foes=tanks.filter(o=>o.alive&&o!==t&&!(o.ghostT>0)).sort((a,b)=>dist(t,a)-dist(t,b));
  const foe=foes[0];if(!foe)return;
  if(t.think<=0){t.think=rand(.25,.6);
   const d=dist(t,foe),want=t.pers==="agressivo"?190:t.pers==="cauteloso"?340:260;
@@ -477,9 +567,9 @@ function botThink(t,dt){
   else if(d<want-70){t.tx=t.x-(foe.x-t.x)*.6+rand(-120,120);t.ty=t.y-(foe.y-t.y)*.6+rand(-120,120)}
   else{t.tx=t.x+rand(-260,260);t.ty=t.y+rand(-260,260)}
  }
- const itemPerto=items.filter(it=>it.type!=='vida'||t.hp<CFG.vida*.72)
+ const itemPerto=items.filter(it=>it.type!=='moedas'&&((it.type!=='vida'&&it.type!=='reparo')||t.hp<CFG.vida*.72))
   .sort((a,b)=>Math.hypot(t.x-a.x,t.y-a.y)-Math.hypot(t.x-b.x,t.y-b.y))[0];
- if(itemPerto&&Math.hypot(t.x-itemPerto.x,t.y-itemPerto.y)<430){t.tx=itemPerto.x;t.ty=itemPerto.y}
+ if(itemPerto&&Math.hypot(t.x-itemPerto.x,t.y-itemPerto.y)<560){t.tx=itemPerto.x;t.ty=itemPerto.y}
  const dx=t.tx-t.x,dy=t.ty-t.y,m=Math.hypot(dx,dy);
  if(m>24)moveTank(t,dx/m,dy/m,dt,CFG.velRobo*(t.pers==="agressivo"?1.09:1)*(t.turboT>0?(Number(CFG.turboMult)||1.5):1));
  const lead=.35*t.skill;
@@ -507,7 +597,8 @@ function update(dt){
  for(const t of tanks){
   t.cool-=dt;t.flash=Math.max(0,t.flash-dt*5);
   if(t.kind!=='peer'){t.shieldT=Math.max(0,t.shieldT-dt);t.bombT=Math.max(0,t.bombT-dt);
-   t.bigT=Math.max(0,t.bigT-dt);t.tripleT=Math.max(0,t.tripleT-dt);t.turboT=Math.max(0,t.turboT-dt)}
+   t.bigT=Math.max(0,t.bigT-dt);t.tripleT=Math.max(0,t.tripleT-dt);t.turboT=Math.max(0,t.turboT-dt);
+   t.missileT=Math.max(0,t.missileT-dt);t.ghostT=Math.max(0,t.ghostT-dt);t.rapidT=Math.max(0,t.rapidT-dt)}
   if(t.kind==='peer'){ /* interpola pro estado recebido */
    t.x+=(t.tx-t.x)*Math.min(1,dt*10);t.y+=(t.ty-t.y)*Math.min(1,dt*10);
    continue;
@@ -518,6 +609,12 @@ function update(dt){
   if(t.kind==='player')playerControl(t,dt);else botThink(t,dt);
  }
  for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];
+  if(b.homing){const alvo=tanks.filter(t=>t.alive&&t!==b.owner&&!(t.ghostT>0))
+    .sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];
+   if(alvo){const sp=Math.hypot(b.vx,b.vy)||520,cur=Math.atan2(b.vy,b.vx),
+     want=Math.atan2(alvo.y-b.y,alvo.x-b.x),turn=Math.max(-3.2*dt,Math.min(3.2*dt,angDiff(want,cur))),
+     na=cur+turn;b.vx=Math.cos(na)*sp;b.vy=Math.sin(na)*sp;
+    parts.push({x:b.x,y:b.y,vx:0,vy:0,life:.3,c:"#fb7185",r:3})}}
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   let dead=b.life<=0||b.x<8||b.y<8||b.x>WORLD-8||b.y>WORLD-8||hitWall(b.x,b.y,4);
   if(!dead&&!b.remote)for(const t of tanks){
@@ -556,6 +653,7 @@ function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function drawTank(t,sx,sy){
  ctx.save();ctx.translate(sx,sy);
+ if(t.ghostT>0)ctx.globalAlpha=t.kind==='player'?.45:.16;
  ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(0,16,30,12,0,0,6.29);ctx.fill();
  ctx.save();ctx.rotate(t.ang);
  ctx.fillStyle="#1f2937";ctx.fillRect(-26,-24,52,13);ctx.fillRect(-26,11,52,13);
@@ -571,7 +669,7 @@ function drawTank(t,sx,sy){
  ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(-26,-36,52,6);
  const pct=Math.max(0,t.hp)/CFG.vida;
  ctx.fillStyle=pct>.45?"#22c55e":pct>.22?"#f59e0b":"#ef4444";ctx.fillRect(-26,-36,52*pct,6);
- const poderes=[t.shieldT>0?'🛡️':'',t.bombT>0?'💣':'',t.bigT>0?'💢':'',t.tripleT>0?'🔱':'',t.turboT>0?'⚡':''].join('');
+ const poderes=[t.shieldT>0?'🛡️':'',t.bombT>0?'💣':'',t.bigT>0?'💢':'',t.tripleT>0?'🔱':'',t.turboT>0?'⚡':'',t.missileT>0?'🚀':'',t.ghostT>0?'👻':'',t.rapidT>0?'⭐':''].join('');
  if(poderes){ctx.font="15px Arial";ctx.fillText(poderes,0,-56)}
  if(t.shieldT>0){ctx.strokeStyle="rgba(56,189,248,.9)";ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(0,0,40+Math.sin(Date.now()/180)*3,0,6.29);ctx.stroke();
@@ -595,13 +693,19 @@ function draw(){
   ctx.beginPath();ctx.arc(pt.x-camX,pt.y-camY,pt.r,0,6.29);ctx.fill()}
  ctx.globalAlpha=1;
  for(const it of items){const meta=ITEM_TYPES[it.type];const ix=it.x-camX,iy=it.y-camY;
-  const pulso=1+Math.sin(Date.now()/220)*.12;
-  ctx.save();ctx.translate(ix,iy);ctx.scale(pulso,pulso);
-  ctx.fillStyle="rgba(5,10,25,.78)";ctx.beginPath();ctx.arc(0,0,25,0,6.29);ctx.fill();
-  ctx.strokeStyle=meta.cor;ctx.lineWidth=3;ctx.stroke();
-  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();
-  ctx.arc(0,0,29,-Math.PI/2,-Math.PI/2+6.29*Math.max(0,it.life/(Number(CFG.itemDur)||12)));ctx.stroke();
-  ctx.font="27px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(meta.em,0,1);
+  if(ix<-70||ix>W+70||iy<-70||iy>H+70)continue;
+  const pulso=1+Math.sin(Date.now()/200+it.x)*.14;
+  ctx.save();ctx.translate(ix,iy);
+  ctx.globalAlpha=.28+.14*Math.sin(Date.now()/200+it.x);
+  ctx.fillStyle=meta.cor;ctx.beginPath();ctx.arc(0,0,46*pulso,0,6.29);ctx.fill();
+  ctx.globalAlpha=1;ctx.scale(pulso,pulso);
+  ctx.shadowColor=meta.cor;ctx.shadowBlur=26;
+  ctx.fillStyle="rgba(5,10,25,.88)";ctx.beginPath();ctx.arc(0,0,34,0,6.29);ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.strokeStyle=meta.cor;ctx.lineWidth=5;ctx.stroke();
+  ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.beginPath();
+  ctx.arc(0,0,40,-Math.PI/2,-Math.PI/2+6.29*Math.max(0,it.life/(Number(CFG.itemDur)||16)));ctx.stroke();
+  ctx.font="36px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(meta.em,0,2);
   ctx.restore()}
  for(const t of tanks)if(t.alive)drawTank(t,t.x-camX,t.y-camY);
  for(const b of bullets){ctx.fillStyle="#ffe082";ctx.beginPath();ctx.arc(b.x-camX,b.y-camY,b.r||5,0,6.29);ctx.fill();
@@ -620,7 +724,8 @@ function draw(){
  mctx.clearRect(0,0,92,92);mctx.fillStyle="rgba(20,32,58,.9)";mctx.fillRect(0,0,92,92);
  mctx.fillStyle="#475569";for(const w of WALLS)mctx.fillRect(w[0]/WORLD*92,w[1]/WORLD*92,w[2]/WORLD*92,w[3]/WORLD*92);
  for(const it of items){mctx.fillStyle=ITEM_TYPES[it.type].cor;
-  mctx.beginPath();mctx.arc(it.x/WORLD*92,it.y/WORLD*92,2.6,0,6.29);mctx.fill()}
+  mctx.beginPath();mctx.arc(it.x/WORLD*92,it.y/WORLD*92,4.2,0,6.29);mctx.fill();
+  mctx.strokeStyle="#fff";mctx.lineWidth=1.2;mctx.stroke()}
  for(const t of tanks)if(t.alive){mctx.fillStyle=t.kind==='player'?"#ffd54a":(skinById(t.skin)?skinById(t.skin).cor:t.color);
   mctx.beginPath();mctx.arc(t.x/WORLD*92,t.y/WORLD*92,t.kind==='player'?4:3,0,6.29);mctx.fill()}
 }
@@ -764,7 +869,52 @@ window.__game={get tanks(){return tanks},get bullets(){return bullets},startGame
  _injectPeer:(id,name)=>peerTank(id,{name:name||'Amigo',face:'🤠',color:'#3b82f6'}),
  _onlineOnMsg:onlineOnMsg,
  get items(){return items},spawnItem,applyItem,SKINS,ITEM_TYPES,
- get coins(){return coins},addCoins,buyTank,equipTank,renderShop,
+ get coins(){return coins},addCoins,buyTank,equipTank,renderShop,buyPower,usePower,renderPowerShop,renderPowerBar,get powerStock(){return powerStock},
  get ownedTanks(){return ownedTanks},get selSkin(){return selSkin},
  _setCoins:n=>{coins=Math.max(0,n|0);saveWallet();renderShop()}};
-</script></body></html>
+</script>
+<script>
+/*WV_RANKING_TRANSPARENTE_JS*/
+(function(){
+ var el=document.querySelector('.leader')||document.getElementById('rank');
+ if(!el||document.getElementById('wvRankBtn'))return;
+ var isSnake=!!document.querySelector('.leader');
+ document.body.classList.add(isSnake?'wv-rank-snake':'wv-rank-tank');
+ function cfg(){
+  var c={rankOpacity:.62,rankShowSec:6,rankHideSec:7};
+  try{if(typeof ownerCfg!=='undefined'&&ownerCfg)Object.assign(c,ownerCfg)}catch(e){}
+  try{if(typeof CFG!=='undefined'&&CFG)Object.assign(c,CFG)}catch(e){}
+  function n(v,d,mn,mx){v=Number(v);return isFinite(v)?Math.max(mn,Math.min(mx,v)):d}
+  return{op:n(c.rankOpacity,.62,.15,1),show:n(c.rankShowSec,6,2,60),hide:n(c.rankHideSec,7,2,120)};
+ }
+ var C=cfg();
+ document.documentElement.style.setProperty('--wv-rank-opacity',C.op);
+ var btn=document.createElement('button');
+ btn.id='wvRankBtn';btn.type='button';btn.textContent='\u{1F3C6}';
+ btn.title='Ranking';btn.setAttribute('aria-label','Ranking');
+ document.body.appendChild(btn);
+ var on=true,until=Date.now()+C.show*1000;
+ function set(v){on=v;el.classList.toggle('wv-rank-on',v);el.classList.toggle('wv-rank-off',!v);btn.style.opacity=v?'.9':'.45'}
+ function showNow(){C=cfg();document.documentElement.style.setProperty('--wv-rank-opacity',C.op);set(true);until=Date.now()+C.show*1000}
+ btn.addEventListener('click',function(e){e.stopPropagation();showNow()});
+ el.addEventListener('click',function(){showNow()});
+ function active(){
+  try{if(typeof playing!=='undefined')return !!playing}catch(e){}
+  var hud=document.getElementById('hud');
+  return hud?!hud.classList.contains('hidden'):true;
+ }
+ set(true);
+ var wasActive=false;
+ setInterval(function(){
+  if(document.hidden)return;
+  if(!active()){wasActive=false;btn.style.display='none';if(on)set(false);until=Date.now()+C.show*1000;return}
+  btn.style.display='';
+  if(!wasActive){wasActive=true;showNow();return}
+  var now=Date.now();
+  if(now>=until){C=cfg();document.documentElement.style.setProperty('--wv-rank-opacity',C.op);set(!on);until=now+(on?C.show:C.hide)*1000}
+ },200);
+ window.__wvRank={show:showNow,get on(){return on},get cfg(){return C},el:el,btn:btn};
+})();
+/*WV_RANKING_TRANSPARENTE_JS_END*/
+</script>
+</body></html>
